@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lumen — Take the shot worth taking</title>
+<style>
+:root{
+  --bg:#0B0B0D; --surface:#141419; --surface2:#1C1C23;
+  --line:rgba(255,255,255,.09); --text:#F4F4F6; --muted:#8B8B96;
+  --accent:#FFC46B; --mint:#8CE99A; --danger:#FF6B6B;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 50% 0%,#16161c 0%,#070708 60%);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  color:var(--text);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.device{width:390px;height:844px;max-height:100vh;background:var(--bg);
+  border-radius:46px;border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 50px 140px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.6);
+  overflow:hidden;position:relative;display:flex;flex-direction:column}
+@media(max-width:430px),(max-height:860px){.device{width:100%;height:100%;border-radius:0;border:none;box-shadow:none}}
+.statusbar{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;font-size:14px;font-weight:650;letter-spacing:.2px}
+.sb-right{display:flex;align-items:center;gap:7px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:11px}
+.bars i{width:3px;background:#F4F4F6;border-radius:1px}
+.bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:7px}.bars i:nth-child(3){height:10px}
+.batt{width:24px;height:12px;border:1.5px solid rgba(244,244,246,.55);border-radius:3.5px;padding:1.5px}
+.batt i{display:block;height:100%;width:72%;background:#F4F4F6;border-radius:1.5px}
+#app{flex:1;min-height:0;position:relative;overflow:hidden}
+.screen-body{position:absolute;inset:0;display:flex;flex-direction:column}
+@keyframes screenIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.screen-body.enter{animation:screenIn .3s cubic-bezier(.22,1,.36,1) both}
+#tabbar{flex:none;height:68px;display:flex;align-items:center;justify-content:space-around;
+  padding:0 26px 6px;border-top:1px solid var(--line);background:rgba(11,11,13,.92);backdrop-filter:blur(20px)}
+.tab{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;
+  gap:4px;font-size:10.5px;letter-spacing:.4px;font-weight:600;padding:8px 18px;border-radius:14px;cursor:pointer;transition:.2s}
+.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--text)}.tab.on svg{stroke:var(--accent)}
+.topbar{flex:none;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;letter-spacing:-.3px}
+.brand-dot{width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px rgba(255,196,107,.8)}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  color:var(--text);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;transition:.18s}
+.icon-btn:active{transform:scale(.93);background:rgba(255,255,255,.1)}
+.title{font-size:16px;font-weight:650;letter-spacing:-.2px}
+.scene{position:absolute;inset:0;overflow:hidden}
+.s-golden .sky{position:absolute;inset:0;background:linear-gradient(180deg,#F2A45C 0%,#F8BE7C 34%,#FBD8A6 62%,#FFE9C9 100%)}
+.s-golden .sun{position:absolute;left:52%;top:16%;width:34%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,#FFF8E2 0%,#FFD98F 42%,#FFB35C 66%,rgba(255,179,92,0) 72%)}
+.s-golden .haze{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(to top,rgba(255,220,170,.5),transparent)}
+.s-golden .hill{position:absolute;border-radius:50% 50% 0 0 / 72% 72% 0 0}
+.s-golden .h1{left:-28%;bottom:-10%;width:112%;height:34%;background:linear-gradient(180deg,#8A5540,#5E382B)}
+.s-golden .h2{right:-28%;bottom:-14%;width:104%;height:30%;background:linear-gradient(180deg,#5F382B,#3A231C)}
+.s-golden .figure{position:absolute;left:43%;bottom:15%;width:5%;height:20%;background:#241410;
+  border-radius:46% 46% 12% 12% / 32% 32% 6% 6%;transition:transform .1s linear}
+.s-golden .head{position:absolute;left:43.6%;bottom:33.6%;width:4.4%;aspect-ratio:1;border-radius:50%;
+  background:#241410;transition:transform .1s linear}
+.s-window .wall{position:absolute;inset:0;background:linear-gradient(160deg,#3C4453 0%,#2B303B 58%,#21252D 100%)}
+.s-window .window{position:absolute;left:12%;top:11%;width:46%;height:54%;background:linear-gradient(180deg,#EFF5FF,#CBDFF6);
+  box-shadow:0 0 70px 24px rgba(200,225,255,.28),inset 0 0 0 2px rgba(255,255,255,.5)}
+.s-window .window::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2.5px;background:rgba(120,140,165,.55);transform:translateX(-1px)}
+.s-window .window::after{content:'';position:absolute;top:48%;left:0;right:0;height:2.5px;background:rgba(120,140,165,.55)}
+.s-window .floor{position:absolute;left:0;right:0;bottom:0;height:27%;background:linear-gradient(180deg,#2D2521,#191411)}
+.s-window .beam{position:absolute;left:15%;top:62%;width:44%;height:30%;
+  background:linear-gradient(180deg,rgba(225,238,255,.34),rgba(225,238,255,0));transform:skewX(-24deg);filter:blur(7px)}
+.s-window .plant-pot{position:absolute;right:16%;bottom:19%;width:11%;height:13%;background:#2A1F1A;border-radius:14% 14% 40% 40%}
+.s-window .leaf{position:absolute;background:#1F2E22;border-radius:50% 50% 50% 50%/60% 60% 40% 40%}
+.s-window .l1{right:19.5%;bottom:31%;width:5%;height:15%;transform:rotate(-22deg)}
+.s-window .l2{right:13%;bottom:33%;width:5%;height:17%;transform:rotate(18deg)}
+.s-window .l3{right:16%;bottom:35%;width:4.5%;height:14%;transform:rotate(-2deg)}
+.s-city .sky{position:absolute;inset:0;background:linear-gradient(180deg,#180F2E 0%,#3A1E56 34%,#8A3A62 64%,#E27E5E 92%)}
+.s-city .glow{position:absolute;left:50%;top:52%;width:70%;aspect-ratio:1;transform:translate(-50%,0);
+  background:radial-gradient(circle,rgba(255,190,120,.65) 0%,rgba(255,150,100,0) 62%)}
+.s-city .b{position:absolute;bottom:0;background:#130E21}
+.s-city .b::before{content:'';position:absolute;inset:8% 10%;
+  background-image:repeating-linear-gradient(90deg,transparent 0 12%,rgba(255,208,140,.6) 12% 18%,transparent 18% 30%),
+    repeating-linear-gradient(0deg,transparent 0 14%,rgba(255,208,140,.6) 14% 22%,transparent 22% 36%);opacity:.75}
+.s-city .b1{left:1%;width:17%;height:40%}.s-city .b2{left:17%;width:14%;height:56%}
+.s-city .b3{left:31%;width:19%;height:36%}.s-city .b4{left:49%;width:15%;height:64%}
+.s-city .b5{left:63%;width:21%;height:44%}.s-city .b6{left:83%;width:18%;height:52%}
+.s-city .fog{position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(to top,rgba(20,10,30,.9),transparent)}
+.photo-frame{position:relative;overflow:hidden;border-radius:16px}
+.photo-frame .photo{position:absolute;inset:0;overflow:hidden}
+.fr-none{background:transparent}.fr-none .photo{inset:0}
+.fr-white{background:#fff}.fr-white .photo{inset:5%}
+.fr-cream{background:#F1EADF}.fr-cream .photo{inset:5.5%}
+.fr-black{background:#0E0E10}.fr-black .photo{inset:3.5%}
+.fr-film{background:#111}.fr-film .photo{inset:9% 5%}
+.fr-film::before,.fr-film::after{content:'';position:absolute;left:0;right:0;height:5.5%;
+  background:repeating-linear-gradient(90deg,transparent 0 2.5%,rgba(240,240,240,.85) 2.5% 6%,transparent 6% 8.5%);opacity:.7}
+.fr-film::before{top:1.6%}.fr-film::after{bottom:1.6%}
+.fr-polaroid{background:#FAF7F0}.fr-polaroid .photo{inset:5% 5% 16%}
+.fr-negative{background:#C97A4A}.fr-negative .photo{inset:6%;filter:invert(1) hue-rotate(180deg) brightness(.92)}
+.fr-specs{background:#F4F4F6}.fr-specs .photo{inset:4% 4% 20%}
+.fr-specs .specs-text{position:absolute;left:8%;right:8%;bottom:5%;font-size:7.5px;color:#444;
+  font-family:'SF Mono',ui-monospace,Menlo,monospace;line-height:1.6;letter-spacing:.2px}
+.scene-wrap{position:absolute;inset:-10%;transform-origin:50% 50%;
+  transition:transform .2s linear;will-change:transform}
+.tint{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E")}
+.vignette{position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.88) 100%)}
+.halation{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(ellipse at 50% 40%,rgba(255,120,60,.55),transparent 55%);filter:blur(10px)}
+.glow{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.3),transparent 70%);filter:blur(18px)}
+.leak{position:absolute;top:0;right:0;width:65%;height:100%;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(120deg,transparent 40%,rgba(255,140,60,.5) 80%,rgba(255,80,40,.75))}
+.scratch{position:absolute;inset:0;pointer-events:none;
+  background-image:repeating-linear-gradient(90deg,transparent 0 38px,rgba(255,255,255,.09) 38px 39px,transparent 39px 92px),
+    repeating-linear-gradient(90deg,transparent 0 71px,rgba(255,255,255,.07) 71px 72px,transparent 72px 140px)}
+.dust{position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(255,255,255,.65) 1px,transparent 1.6px);background-size:47px 53px}
+.motion{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent);filter:blur(1px)}
+.date-stamp{position:absolute;bottom:6%;right:8%;font-size:11px;color:#FF9E3D;
+  font-family:'SF Mono',ui-monospace,Menlo,monospace;text-shadow:0 0 6px rgba(255,120,60,.6);letter-spacing:.8px;
+  pointer-events:none}
+.vf{position:relative;flex:1;min-height:0;margin:0 16px;border-radius:26px;overflow:hidden;
+  background:#111;box-shadow:0 24px 60px rgba(0,0,0,.55);align-self:center;max-width:calc(100% - 32px);max-height:100%}
+.vf[data-aspect="3:4"]{aspect-ratio:3/4}
+.vf[data-aspect="4:5"]{aspect-ratio:4/5}
+.vf[data-aspect="1:1"]{aspect-ratio:1/1}
+.vf[data-aspect="9:16"]{aspect-ratio:9/16}
+.vf::after{content:'';position:absolute;inset:0;border-radius:26px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);pointer-events:none;z-index:6}
+.grid-lines{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:.28;
+  background-image:linear-gradient(90deg,transparent 33.2%,rgba(255,255,255,.75) 33.2% 33.5%,transparent 33.5% 66.4%,rgba(255,255,255,.75) 66.4% 66.7%,transparent 66.7%),
+    linear-gradient(0deg,transparent 33.2%,rgba(255,255,255,.75) 33.2% 33.5%,transparent 33.5% 66.4%,rgba(255,255,255,.75) 66.4% 66.7%,transparent 66.7%)}
+.vf-top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;z-index:5;gap:8px;flex-wrap:wrap}
+.vf-top .chips-right{display:flex;gap:6px}
+.chip{font-size:11px;font-weight:650;letter-spacing:.3px;padding:6px 11px;border-radius:20px;
+  background:rgba(10,10,12,.55);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);color:#fff;cursor:pointer}
+.chip.ghost{color:var(--accent);border-color:rgba(255,196,107,.35)}
+.chip.accent{background:rgba(255,196,107,.16);border-color:rgba(255,196,107,.5);color:var(--accent)}
+.chip.ready{background:rgba(140,233,154,.18);border-color:rgba(140,233,154,.55);color:var(--mint)}
+.scan-overlay{position:absolute;inset:0;z-index:7;opacity:0;pointer-events:none;background:rgba(6,6,8,.45);transition:opacity .25s}
+.vf.scanning .scan-overlay{opacity:1}
+.scan-line{position:absolute;left:0;right:0;height:2px;top:0;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  box-shadow:0 0 22px 4px rgba(255,196,107,.7);animation:sweep 1.35s ease-in-out infinite}
+@keyframes sweep{0%{top:4%}50%{top:94%}100%{top:4%}}
+.scan-status{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:13px;font-weight:600;
+  letter-spacing:.3px;color:#fff;text-shadow:0 2px 12px #000}
+.reticle{position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);
+  border:1.5px solid rgba(255,196,107,.85);border-radius:14px;animation:reticle 1.4s ease-in-out infinite}
+@keyframes reticle{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.9}50%{transform:translate(-50%,-50%) scale(.86);opacity:.55}}
+.draw-layer{position:absolute;inset:0;z-index:8;pointer-events:none}
+.drawn{position:absolute;display:none;border:1.5px dashed var(--accent);border-radius:10px;
+  background:rgba(255,196,107,.08);box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
+.vf.drawing{cursor:crosshair}
+.vf.drawing::before{content:'Drag to draw your frame';position:absolute;z-index:9;left:0;right:0;top:50%;
+  text-align:center;font-size:13px;font-weight:600;color:#fff;text-shadow:0 2px 14px #000;pointer-events:none}
+.prompt{padding:16px 24px 4px;flex:none}
+.prompt-title{font-size:16px;font-weight:650;letter-spacing:-.25px;margin:0 0 5px}
+.prompt-sub{font-size:12.5px;line-height:1.5;color:var(--muted);margin:0}
+.cam-bar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:14px 30px 10px}
+.side-btn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;
+  gap:6px;font-size:10.5px;font-weight:600;letter-spacing:.3px;cursor:pointer;width:74px;transition:.18s}
+.side-btn:active{transform:scale(.94);color:var(--text)}
+.side-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.roll-thumb{width:42px;height:52px;border-radius:10px;overflow:hidden;border:1px solid var(--line);position:relative;background:#1A1A20}
+.scan-btn{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;color:var(--text)}
+.scan-btn em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:1.2px;color:var(--accent)}
+.scan-ring{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,rgba(255,196,107,.22),rgba(255,196,107,.06));
+  border:1.5px solid rgba(255,196,107,.65);transition:.2s;position:relative}
+.scan-ring::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:1px solid rgba(255,196,107,.25)}
+.scan-btn:active .scan-ring{transform:scale(.94);background:linear-gradient(160deg,rgba(255,196,107,.4),rgba(255,196,107,.12))}
+.scan-ring svg{width:30px;height:30px;stroke:var(--accent);fill:none;stroke-width:1.6}
+.draw-cta{position:absolute;left:14px;right:14px;bottom:14px;z-index:9;display:none}
+.draw-cta.on{display:block}
+.draw-cta button{width:100%;height:46px;border-radius:14px;border:none;
+  background:linear-gradient(160deg,#FFD08A,#FFB24A);color:#221607;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(4,4,6,.62);backdrop-filter:blur(4px);z-index:20;animation:fadeIn .25s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:var(--surface);
+  border-radius:28px 28px 0 0;border-top:1px solid var(--line);padding:10px 22px 26px;
+  animation:sheetUp .38s cubic-bezier(.22,1,.36,1) both;max-height:88%;overflow:auto}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+.sheet-grab{width:36px;height:4px;border-radius:4px;background:rgba(255,255,255,.2);margin:0 auto 18px}
+.sheet h3{margin:0 0 16px;font-size:18px;letter-spacing:-.3px;font-weight:650}
+.found{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.found-thumb{width:88px;height:117px;flex:none;border-radius:12px;overflow:hidden;position:relative;background:#000}
+.eyebrow{font-size:10.5px;font-weight:700;letter-spacing:1.4px;color:var(--accent);text-transform:uppercase}
+.found h3{margin:6px 0 10px;font-size:19px;letter-spacing:-.4px;font-weight:650;line-height:1.2}
+.score{display:flex;align-items:baseline;gap:6px}
+.score b{font-size:26px;font-weight:750;color:var(--mint);letter-spacing:-1px}
+.score span{font-size:11.5px;color:var(--muted);font-weight:600}
+.reads{list-style:none;margin:0 0 20px;padding:0;border-top:1px solid var(--line)}
+.reads li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.reads span{color:var(--muted);font-weight:600;flex:none}
+.reads b{font-weight:600;text-align:right;letter-spacing:-.1px}
+.sheet-actions{display:flex;gap:10px}
+.btn{flex:1;height:50px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+  color:var(--text);font-size:14.5px;font-weight:650;letter-spacing:.2px;cursor:pointer;transition:.18s;
+  display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(160deg,#FFD08A,#FFB24A);border-color:transparent;color:#221607;
+  box-shadow:0 10px 26px rgba(255,178,74,.28)}
+.manual-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
+.manual-row:last-child{border-bottom:none}
+.manual-row label{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.2px}
+.manual-row .val{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text);min-width:54px;text-align:right}
+.manual-row input[type=range]{flex:1;margin:0 14px}
+.aspect-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-top:6px}
+.aspect-btn{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;
+  padding:10px 0;font-size:12px;font-weight:650;color:var(--muted);cursor:pointer;font-family:inherit;transition:.18s}
+.aspect-btn.on{background:rgba(255,196,107,.16);border-color:rgba(255,196,107,.5);color:var(--accent)}
+.screen-body.guide{position:absolute;inset:0;display:block}
+.guide .vf{position:absolute;inset:0;margin:0;border-radius:0;box-shadow:none;max-width:none;max-height:none;width:100%;height:100%;aspect-ratio:auto}
+.guide .vf::after{border-radius:0}
+.guide-top{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;z-index:6;gap:8px}
+.guide-top .icon-btn{background:rgba(10,10,12,.6);backdrop-filter:blur(12px);color:#fff}
+.guide-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.target-frame{position:absolute;left:50%;top:46%;width:60%;height:52%;transform:translate(-50%,-50%);
+  z-index:5;pointer-events:none;border-radius:14px;border:1px dashed rgba(255,255,255,.35);transition:.3s}
+.target-frame .c{position:absolute;width:22px;height:22px;border:2px solid rgba(255,255,255,.85);border-radius:2px}
+.target-frame .tl{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.target-frame .tr{top:-2px;right:-2px;border-left:0;border-bottom:0}
+.target-frame .bl{bottom:-2px;left:-2px;border-right:0;border-top:0}
+.target-frame .br{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.target-frame.ready{border-color:var(--mint)}
+.target-frame.ready .c{border-color:var(--mint)}
+.subject-dot{position:absolute;left:50%;top:46%;width:14px;height:14px;border-radius:50%;
+  background:rgba(255,196,107,.9);box-shadow:0 0 0 6px rgba(255,196,107,.25);z-index:4;
+  transform:translate(-50%,-50%);pointer-events:none;transition:.1s linear}
+.pose-overlay{position:absolute;left:50%;top:46%;width:46%;height:60%;transform:translate(-50%,-50%);
+  z-index:5;pointer-events:none;opacity:0;transition:.3s}
+.pose-overlay.on{opacity:.5}
+.pose-overlay svg{width:100%;height:100%}
+.guide-panel{position:absolute;left:0;right:0;bottom:0;z-index:8;padding:26px 20px 26px;
+  background:linear-gradient(to top,rgba(8,8,10,.97) 46%,rgba(8,8,10,0))}
+.hint{text-align:center;font-size:15.5px;font-weight:650;letter-spacing:-.2px;margin-bottom:12px;min-height:22px;color:#fff;transition:.2s}
+.hint.ready{color:var(--mint)}
+.align{height:3px;border-radius:3px;background:rgba(255,255,255,.12);margin:0 auto 18px;max-width:220px;overflow:hidden}
+.align i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#FFC46B,#8CE99A);
+  transition:width .3s cubic-bezier(.22,1,.36,1)}
+.dpad{display:grid;grid-template-columns:60px 88px 60px;grid-template-rows:46px 88px 46px;gap:8px;
+  justify-content:center;align-items:center}
+.dpad button{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--text);border-radius:16px;
+  font-size:15px;cursor:pointer;transition:.14s;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.dpad button:active{transform:scale(.9);background:rgba(255,255,255,.16)}
+.dpad .up{grid-area:1/2}.dpad .left{grid-area:2/1}.dpad .right{grid-area:2/3}.dpad .down{grid-area:3/2}
+.dpad .shoot{grid-area:2/2;width:88px;height:88px;border-radius:50%;background:rgba(255,255,255,.1);
+  border:2px solid rgba(255,255,255,.85);padding:0;position:relative;transition:.22s}
+.dpad .shoot::after{content:'';position:absolute;inset:8px;border-radius:50%;background:rgba(255,255,255,.85);transition:.22s}
+.dpad .shoot.ready{border-color:var(--mint);box-shadow:0 0 0 8px rgba(140,233,154,.14);animation:pulse 1.4s ease-in-out infinite}
+.dpad .shoot.ready::after{background:var(--mint)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 6px rgba(140,233,154,.14)}50%{box-shadow:0 0 0 15px rgba(140,233,154,0)}}
+.zoomrow{display:flex;align-items:center;gap:12px;margin-top:18px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.4px}
+.zoomrow input{flex:1}
+input[type=range]{-webkit-appearance:none;appearance:none;height:3px;border-radius:3px;background:rgba(255,255,255,.18);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:#fff;border:none;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:none;cursor:pointer}
+.pose-drawer{position:absolute;left:0;right:0;bottom:0;z-index:20;background:var(--surface);
+  border-radius:24px 24px 0 0;border-top:1px solid var(--line);padding:14px 20px 24px;animation:sheetUp .34s cubic-bezier(.22,1,.36,1) both}
+.pose-list{display:flex;gap:10px;overflow-x:auto;padding:6px 0 4px;scrollbar-width:none}
+.pose-list::-webkit-scrollbar{display:none}
+.pose-item{flex:none;width:70px;background:none;border:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pose-thumb{width:70px;height:92px;border-radius:10px;background:rgba(255,255,255,.06);border:1.5px solid transparent;
+  display:flex;align-items:center;justify-content:center;transition:.18s;overflow:hidden}
+.pose-thumb svg{width:60%;height:80%}
+.pose-item.on .pose-thumb{border-color:var(--accent);background:rgba(255,196,107,.12)}
+.pose-name{font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.2px}
+.pose-item.on .pose-name{color:var(--accent)}
+.screen-body.edit{background:var(--bg)}
+.save-btn{background:linear-gradient(160deg,#FFD08A,#FFB24A);border:none;border-radius:20px;padding:8px 18px;
+  font-size:13px;font-weight:700;color:#221607;cursor:pointer;font-family:inherit;transition:.16s;letter-spacing:.2px}
+.save-btn:active{transform:scale(.95)}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 22px 12px}
+.stage .photo-frame{max-height:100%;max-width:100%;border-radius:14px;box-shadow:0 26px 60px rgba(0,0,0,.6)}
+.stage .photo-frame[data-aspect="3:4"]{aspect-ratio:3/4}
+.stage .photo-frame[data-aspect="4:5"]{aspect-ratio:4/5}
+.stage .photo-frame[data-aspect="1:1"]{aspect-ratio:1/1}
+.stage .photo-frame[data-aspect="9:16"]{aspect-ratio:9/16}
+.panel{flex:none;background:var(--surface);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:12px 0 14px}
+.seg{display:flex;gap:4px;margin:0 16px 12px;background:rgba(255,255,255,.05);border-radius:14px;padding:4px}
+.seg button{flex:1;background:none;border:none;color:var(--muted);font-size:11.5px;font-weight:650;
+  padding:9px 0;border-radius:11px;cursor:pointer;transition:.18s;font-family:inherit;letter-spacing:.2px}
+.seg button.on{background:rgba(255,255,255,.1);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.panel-body{height:158px;overflow:hidden}
+.looks,.frames{display:flex;gap:12px;overflow-x:auto;padding:2px 20px 12px;height:100%;scrollbar-width:none}
+.looks::-webkit-scrollbar,.frames::-webkit-scrollbar{display:none}
+.look{flex:none;background:none;border:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;width:66px}
+.look-thumb{width:66px;height:88px;border-radius:11px;overflow:hidden;position:relative;display:block;
+  border:1.5px solid transparent;transition:.18s;background:#000}
+.look-thumb .scene{position:absolute;inset:0}
+.look.on .look-thumb{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,196,107,.18)}
+.look-name{font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.2px;white-space:nowrap}
+.look.on .look-name{color:var(--accent)}
+.frame-opt{flex:none;background:none;border:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;width:70px}
+.frame-thumb{width:70px;height:93px;border-radius:10px;overflow:hidden;position:relative;display:block;
+  border:1.5px solid transparent;transition:.18s}
+.frame-thumb .photo{position:absolute;inset:0;overflow:hidden}
+.frame-opt.on .frame-thumb{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,196,107,.18)}
+.frame-name{font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.2px;white-space:nowrap}
+.frame-opt.on .frame-name{color:var(--accent)}
+.sliders{padding:2px 22px 10px;display:flex;flex-direction:column;gap:11px;overflow-y:auto;height:100%;scrollbar-width:none}
+.sliders::-webkit-scrollbar{display:none}
+.slider-row{display:flex;align-items:center;gap:12px}
+.slider-row label{width:76px;font-size:11.5px;font-weight:600;color:var(--muted);flex:none;letter-spacing:.2px}
+.slider-row input{flex:1}
+.slider-row .val{width:34px;text-align:right;font-size:11.5px;font-weight:700;color:var(--text);
+  font-variant-numeric:tabular-nums;flex:none}
+.frame-tab{display:flex;flex-direction:column;height:100%}
+.date-toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 22px 4px;font-size:12px;font-weight:600;color:var(--muted)}
+.date-toggle .switch{width:46px;height:27px;border-radius:20px;background:rgba(255,255,255,.13);border:none;position:relative;cursor:pointer;transition:.22s;padding:0}
+.date-toggle .switch::after{content:'';position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.22s cubic-bezier(.22,1,.36,1)}
+.date-toggle .switch.on{background:var(--accent)}
+.date-toggle .switch.on::after{transform:translateX(19px)}
+.roll-head{flex:none;display:flex;align-items:baseline;justify-content:space-between;padding:0 20px 14px}
+.roll-head .count{font-size:12px;color:var(--muted);font-weight:600}
+.import-row{display:flex;gap:8px;padding:0 20px 14px;flex:none}
+.import-btn{flex:1;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  color:var(--text);font-size:12.5px;font-weight:650;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px}
+.import-btn:active{transform:scale(.97)}
+.import-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
+.grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px 24px;align-content:start;scrollbar-width:none}
+.grid::-webkit-scrollbar{display:none}
+.cell{background:none;border:none;padding:0;cursor:pointer;aspect-ratio:3/4;border-radius:12px;overflow:hidden;
+  position:relative;transition:.2s;display:block;width:100%}
+.cell:active{transform:scale(.97)}
+.cell .photo-frame{position:absolute;inset:0;border-radius:12px}
+.cell .badge{position:absolute;left:8px;bottom:8px;font-size:9.5px;font-weight:700;letter-spacing:.6px;
+  text-transform:uppercase;padding:4px 8px;border-radius:8px;background:rgba(8,8,10,.6);
+  backdrop-filter:blur(8px);color:#fff;z-index:3}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:0 50px}
+.empty svg{width:46px;height:46px;stroke:var(--muted);fill:none;stroke-width:1.3;opacity:.6}
+.empty h4{margin:0;font-size:15.5px;font-weight:650;letter-spacing:-.2px}
+.empty p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.profile-body{flex:1;min-height:0;overflow-y:auto;padding:0 20px 24px;scrollbar-width:none}
+.profile-body::-webkit-scrollbar{display:none}
+.hero{display:flex;align-items:center;gap:14px;padding:6px 0 22px}
+.avatar{width:58px;height:58px;border-radius:50%;flex:none;background:linear-gradient(150deg,#FFC46B,#FF8A5B);
+  display:flex;align-items:center;justify-content:center;font-weight:750;font-size:19px;color:#2A1A08;letter-spacing:-.5px}
+.hero h2{margin:0 0 3px;font-size:18px;letter-spacing:-.3px;font-weight:650}
+.hero p{margin:0;font-size:12.5px;color:var(--muted);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 12px}
+.stat b{display:block;font-size:20px;font-weight:750;letter-spacing:-.6px;margin-bottom:3px}
+.stat span{font-size:10.5px;color:var(--muted);font-weight:600;letter-spacing:.3px}
+.pro-card{background:linear-gradient(150deg,rgba(255,196,107,.16),rgba(255,196,107,.04));
+  border:1px solid rgba(255,196,107,.28);border-radius:18px;padding:16px;margin-bottom:22px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px}
+.pro-card h4{margin:0 0 4px;font-size:14.5px;font-weight:650;letter-spacing:-.2px}
+.pro-card p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.45}
+.pro-btn{flex:none;background:var(--accent);border:none;border-radius:12px;padding:9px 16px;font-size:12px;
+  font-weight:700;color:#221607;cursor:pointer;font-family:inherit;transition:.16s}
+.pro-btn:active{transform:scale(.95)}
+.section-label{font-size:10.5px;font-weight:700;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase;margin:0 0 10px}
+.setting{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);font-size:13.5px;font-weight:600;letter-spacing:-.1px}
+.setting:last-child{border-bottom:none}
+.setting small{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-top:3px;letter-spacing:0}
+.switch{width:46px;height:27px;border-radius:20px;background:rgba(255,255,255,.13);border:none;position:relative;cursor:pointer;flex:none;transition:.22s;padding:0}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.22s cubic-bezier(.22,1,.36,1)}
+.switch.on{background:var(--accent)}
+.switch.on::after{transform:translateX(19px)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60}
+#flash.fire{animation:flashAnim .42s ease-out}
+@keyframes flashAnim{0%{opacity:0}12%{opacity:.92}100%{opacity:0}}
+#toast{position:absolute;left:50%;bottom:96px;transform:translate(-50%,14px);z-index:70;
+  background:rgba(28,28,35,.96);border:1px solid var(--line);border-radius:14px;padding:11px 18px;
+  font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;backdrop-filter:blur(14px);white-space:nowrap;letter-spacing:.2px}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="device" id="device">
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="sb-right">
+      <span class="bars"><i></i><i></i><i></i></span>
+      <span class="batt"><i></i></span>
+    </div>
+  </div>
+  <main id="app"></main>
+  <nav id="tabbar"></nav>
+  <div id="flash"></div>
+  <div id="toast"></div>
+</div>
+<script>
+const SCENES = {
+  golden:{name:'Golden hour',light:'Warm backlight, soft',subject:'Single figure, 2.4m away',
+    comp:'Centred — thirds would sing',shot:'Silhouette at golden hour',score:92,
+    target:{x:62,y:-22,zoom:1.45},trackable:true},
+  window:{name:'Window light',light:'Diffused daylight, cool',subject:'Plant, rim lit',
+    comp:'Left-heavy — balance right',shot:'Quiet corner in daylight',score:88,
+    target:{x:-58,y:16,zoom:1.38},trackable:false},
+  city:{name:'City dusk',light:'Fading blue hour',subject:'Skyline, last light',
+    comp:'Horizon low — raise it',shot:'Dusk over the skyline',score:94,
+    target:{x:44,y:-40,zoom:1.32},trackable:false}
+};
+const SCENE_ORDER = ['golden','window','city'];
+const LOOKS = [
+  {id:'original',name:'Original',filter:'none',tint:'transparent'},
+  {id:'golden',name:'Golden',filter:'saturate(1.12) contrast(1.06) sepia(.14)',tint:'rgba(255,178,84,.10)'},
+  {id:'fade',name:'Fade',filter:'saturate(.82) contrast(.9) brightness(1.08)',tint:'rgba(255,240,220,.10)'},
+  {id:'noir',name:'Noir',filter:'grayscale(1) contrast(1.28) brightness(.94)',tint:'transparent'},
+  {id:'chrome',name:'Chrome',filter:'contrast(1.18) saturate(1.35) hue-rotate(-6deg)',tint:'rgba(120,180,255,.07)'},
+  {id:'moss',name:'Moss',filter:'sepia(.32) hue-rotate(48deg) saturate(.95)',tint:'rgba(120,160,110,.09)'},
+  {id:'dusk',name:'Dusk',filter:'contrast(1.1) saturate(1.15) hue-rotate(-18deg) brightness(.96)',tint:'rgba(120,80,200,.10)'}
+];
+const FRAMES = [
+  {id:'none',name:'Plain',cls:'fr-none'},
+  {id:'white',name:'White',cls:'fr-white'},
+  {id:'cream',name:'Paper',cls:'fr-cream'},
+  {id:'black',name:'Black',cls:'fr-black'},
+  {id:'film',name:'Film',cls:'fr-film'},
+  {id:'polaroid',name:'Polaroid',cls:'fr-polaroid'},
+  {id:'negative',name:'Negative',cls:'fr-negative'},
+  {id:'specs',name:'Specs',cls:'fr-specs'}
+];
+const LIGHT_ADJ = [['exp','Exposure'],['con','Contrast'],['hi','Highlights'],['sh','Shadows'],['wh','Whites'],['bl','Blacks'],['fade','Fade']];
+const COLOR_ADJ = [['warm','Warmth'],['tint','Tint'],['vib','Vibrance'],['sat','Saturation']];
+const FX_ADJ = [['grain','Grain'],['vig','Vignette'],['halation','Halation'],['glow','Glow'],['leak','Light leak'],['scratch','Scratches'],['dust','Dust'],['motion','Motion']];
+const SHUTTERS = [1/8000,1/4000,1/2000,1/1000,1/500,1/250,1/125,1/60,1/30,1/15,1/8,1/4,1/2];
+const ISOS = [100,200,400,800,1600,3200];
+const POSES = [
+  {name:'Stand',svg:'<circle cx="50" cy="14" r="10" fill="#fff"/><path d="M38 28h24l3 36h-9l-2 30h-8l-2-30h-6z" fill="#fff"/>'},
+  {name:'Sit',svg:'<circle cx="50" cy="20" r="10" fill="#fff"/><path d="M40 32h20l5 22h-9l3 22h-8l-2-22h-8z" fill="#fff"/>'},
+  {name:'Walk',svg:'<circle cx="50" cy="14" r="10" fill="#fff"/><path d="M38 28h24l-2 22h-7l-3 26h-7l-1-26h-6z" fill="#fff"/>'},
+  {name:'Arms up',svg:'<circle cx="50" cy="16" r="10" fill="#fff"/><path d="M40 30h20l2 34h-7l-1 26h-7l-1-26h-6z" fill="#fff"/><path d="M40 30l-14-18 5-4 12 15zM60 30l14-18-5-4-12 15z" fill="#fff"/>'},
+  {name:'Hand hip',svg:'<circle cx="50" cy="14" r="10" fill="#fff"/><path d="M38 28h24l3 36h-9l-2 30h-8l-2-30h-6z" fill="#fff"/><path d="M62 32l14 12-4 5-12-11z" fill="#fff"/>'},
+  {name:'Lean',svg:'<circle cx="56" cy="14" r="10" fill="#fff"/><path d="M44 28h22l-2 36h-8l1 30h-8l-3-30h-4z" fill="#fff"/>'},
+  {name:'Cross',svg:'<circle cx="50" cy="18" r="10" fill="#fff"/><path d="M40 30h20l3 26h-9l-2 16h-5l-2-16h-6z" fill="#fff"/><path d="M42 46l16 8-3 5-16-8zM58 46l-16 8 3 5 16-8z" fill="#fff"/>'},
+  {name:'Look away',svg:'<circle cx="46" cy="14" r="10" fill="#fff"/><path d="M36 28h22l2 36h-8l-1 30h-8l-2-30h-5z" fill="#fff"/>'}
+];
+const state = {
+  screen:'home', lastScreen:'',
+  scene:'golden',
+  cam:{x:0,y:0,zoom:1},
+  customTarget:null, dynamicTarget:null,
+  scanning:false, scanResult:false,
+  drawing:false, drawn:null,
+  ready:false,
+  draft:null, etab:'looks',
+  roll:[],
+  aspect:'3:4',
+  tracking:true, posesOn:false, poseIndex:0, showPoses:false,
+  showManual:false,
+  capture:{iso:1, shutter:5, flash:'auto', ev:0},
+  settings:{grid:true, level:true, haptics:true, original:true},
+  trackRAF:null
+};
+const defaultAdj = () => ({
+  exp:0,con:0,hi:0,sh:0,wh:0,bl:0,fade:0,
+  warm:0,tint:0,vib:0,sat:0,
+  grain:0,vig:0,halation:0,glow:0,leak:0,scratch:0,dust:0,motion:0
+});
+const device = document.getElementById('device');
+const app = document.getElementById('app');
+const tabbar = document.getElementById('tabbar');
+const lookOf = id => LOOKS.find(l => l.id === id) || LOOKS[0];
+const frameOf = id => FRAMES.find(f => f.id === id) || FRAMES[0];
+const frameCls = id => frameOf(id).cls;
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const camTransform = c => `translate(${-c.x}px, ${-c.y}px) scale(${c.zoom})`;
+const getTarget = () => state.dynamicTarget || state.customTarget || SCENES[state.scene].target;
+const formatShutter = i => {
+  const s = SHUTTERS[i];
+  return s >= 1 ? s.toFixed(1)+'s' : '1/'+Math.round(1/s)+'s';
+};
+const formatDate = d => String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')+'.'+d.getFullYear();
+function sceneHTML(id){
+  if (id === 'window') return `<div class="scene s-window"><div class="wall"></div><div class="window"></div><div class="floor"></div><div class="beam"></div><div class="plant-pot"></div><div class="leaf l1"></div><div class="leaf l2"></div><div class="leaf l3"></div></div>`;
+  if (id === 'city') return `<div class="scene s-city"><div class="sky"></div><div class="glow"></div><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="b b4"></div><div class="b b5"></div><div class="b b6"></div><div class="fog"></div></div>`;
+  return `<div class="scene s-golden"><div class="sky"></div><div class="sun"></div><div class="haze"></div><div class="hill h1"></div><div class="hill h2"></div><div class="figure" data-subject></div><div class="head" data-subject></div></div>`;
+}
+function filterString(lookId, adj){
+  const look = lookOf(lookId);
+  const p = [];
+  if (look.filter !== 'none') p.push(look.filter);
+  if (adj.exp)  p.push(`brightness(${(1 + adj.exp/180).toFixed(3)})`);
+  if (adj.con)  p.push(`contrast(${(1 + adj.con/220).toFixed(3)})`);
+  if (adj.hi)   p.push(`brightness(${(1 + adj.hi/420).toFixed(3)})`);
+  if (adj.sh)   p.push(`brightness(${(1 + adj.sh/320).toFixed(3)})`);
+  if (adj.wh)   p.push(`brightness(${(1 + adj.wh/520).toFixed(3)})`);
+  if (adj.bl)   p.push(`brightness(${(1 + adj.bl/520).toFixed(3)})`);
+  if (adj.warm) p.push(`sepia(${(Math.max(0,adj.warm)/100*0.55).toFixed(3)}) saturate(${(1 + Math.max(0,adj.warm)/500).toFixed(3)})`);
+  if (adj.tint) p.push(`hue-rotate(${(adj.tint/100*20).toFixed(1)}deg)`);
+  if (adj.vib)  p.push(`saturate(${(1 + adj.vib/200).toFixed(3)})`);
+  if (adj.sat)  p.push(`saturate(${(1 + adj.sat/150).toFixed(3)})`);
+  if (adj.fade) p.push(`contrast(${(1 - adj.fade/500).toFixed(3)}) brightness(${(1 + adj.fade/420).toFixed(3)})`);
+  return p.length ? p.join(' ') : 'none';
+}
+function buildSpecsText(item){
+  const cap = item.capture || state.capture;
+  return `<div class="specs-text">LUMEN · 24mm · f/1.8 · ${formatShutter(cap.shutter)} · ISO ${ISOS[cap.iso]}<br>${formatDate(item.date || new Date())}</div>`;
+}
+function renderPhoto(item, extraStyle=''){
+  const l = lookOf(item.look || 'original');
+  const adj = item.adj || defaultAdj();
+  const frame = item.frame || 'none';
+  const cam = item.cam || {x:0,y:0,zoom:1};
+  const scene = item.imageData
+    ? `<img src="${item.imageData}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
+    : sceneHTML(item.scene || 'golden');
+  const wrapStyle = item.imageData
+    ? `inset:0;transform:${camTransform(cam)};filter:${filterString(item.look, adj)}`
+    : `transform:${camTransform(cam)};filter:${filterString(item.look, adj)}`;
+  const dateEl = item.dateStamp
+    ? `<div class="date-stamp">${formatDate(item.date || new Date())}</div>` : '';
+  const specs = frame === 'specs' ? buildSpecsText(item) : '';
+  return `<div class="photo-frame ${frameCls(frame)}" data-aspect="${item.aspect || '3:4'}" style="${extraStyle}">
+    <div class="photo">
+      <div class="scene-wrap" style="${wrapStyle}">${scene}</div>
+      <div class="tint" style="background:${l.tint}"></div>
+      <div class="grain" style="opacity:${(adj.grain/100)*0.55}"></div>
+      <div class="vignette" style="opacity:${Math.max(0, adj.vig/100)}"></div>
+      <div class="halation" style="opacity:${(adj.halation/100)*0.8}"></div>
+      <div class="glow" style="opacity:${(adj.glow/100)*0.6}"></div>
+      <div class="leak" style="opacity:${(adj.leak/100)*0.7}"></div>
+      <div class="scratch" style="opacity:${(adj.scratch/100)*0.5}"></div>
+      <div class="dust" style="opacity:${(adj.dust/100)*0.6}"></div>
+      <div class="motion" style="opacity:${(adj.motion/100)*0.5}"></div>
+    </div>
+    ${dateEl}
+    ${specs}
+  </div>`;
+}
+function render(){
+  const s = state.screen;
+  const changed = state.lastScreen !== s;
+  state.lastScreen = s;
+  stopTracking();
+  if (s === 'home')       app.innerHTML = homeHTML();
+  else if (s === 'guide') { app.innerHTML = guideHTML(); syncGuide(); startTracking(); }
+  else if (s === 'edit')  { app.innerHTML = editHTML(); syncEdit(); }
+  else if (s === 'roll')  app.innerHTML = rollHTML();
+  else if (s === 'profile') app.innerHTML = profileHTML();
+  const body = app.querySelector('.screen-body');
+  if (body && changed) body.classList.add('enter');
+  const showTabs = ['home','roll','profile'].includes(s);
+  tabbar.style.display = showTabs ? '' : 'none';
+  tabbar.innerHTML = showTabs ? tabHTML() : '';
+  if (s === 'home') requestAnimationFrame(() => setupDraw());
+}
+function homeHTML(){
+  const sc = SCENES[state.scene];
+  const last = state.roll[0];
+  const lastThumb = last
+    ? `<span class="roll-thumb">${renderPhoto(last,'position:absolute;inset:0;border-radius:0;')}</span>`
+    : `<span class="roll-thumb" style="display:flex;align-items:center;justify-content:center;color:#3a3a45;font-size:18px">▦</span>`;
+  return `
+  <div class="screen-body home">
+    <header class="topbar">
+      <div class="brand"><span class="brand-dot"></span><span>Lumen</span></div>
+      <div style="display:flex;gap:8px">
+        <button class="icon-btn" data-act="manual" title="Manual controls">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--bg)" stroke="currentColor"/><circle cx="15" cy="12" r="2" fill="var(--bg)" stroke="currentColor"/><circle cx="9" cy="18" r="2" fill="var(--bg)" stroke="currentColor"/></svg>
+        </button>
+        <button class="icon-btn" data-act="cycle" title="Switch sample scene">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="vf ${state.scanning?'scanning':''} ${state.drawing?'drawing':''}" id="vf" data-aspect="${state.aspect}">
+      <div class="scene-wrap" id="homeScene" style="transform:${camTransform(state.cam)}">${sceneHTML(state.scene)}</div>
+      ${state.settings.grid ? '<div class="grid-lines"></div>' : ''}
+      <div class="vf-top">
+        <span class="chip">${sc.name}</span>
+        <div class="chips-right">
+          <span class="chip ghost" data-act="aspect">${state.aspect}</span>
+          <span class="chip ghost">ISO ${ISOS[state.capture.iso]} · ${formatShutter(state.capture.shutter)}</span>
+        </div>
+      </div>
+      <div class="scan-overlay">
+        <div class="scan-line"></div>
+        <div class="reticle"></div>
+        <div class="scan-status" id="scanStatus">Reading the light…</div>
+      </div>
+      <div class="draw-layer"><div class="drawn" id="drawnBox"></div></div>
+      <div class="draw-cta" id="drawCta"><button data-act="scan-drawn">Scan this frame</button></div>
+    </div>
+    <div class="prompt">
+      <p class="prompt-title">Better photos start before the shutter.</p>
+      <p class="prompt-sub">Tap scan and Lumen reads the light, the subject and the composition — then finds the shot worth taking.</p>
+    </div>
+    <div class="cam-bar">
+      <button class="side-btn" data-act="draw">
+        <svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M20 8V5a1 1 0 0 0-1-1h-3M4 16v3a1 1 0 0 0 1 1h3M20 16v3a1 1 0 0 1-1 1h-3"/></svg>
+        <em style="font-style:normal">Draw frame</em>
+      </button>
+      <button class="scan-btn" data-act="scan">
+        <span class="scan-ring"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg></span>
+        <em>SCAN</em>
+      </button>
+      <button class="side-btn" data-act="nav" data-to="roll">
+        ${lastThumb}<em style="font-style:normal">Roll</em>
+      </button>
+    </div>
+    ${state.scanResult ? resultSheetHTML() : ''}
+    ${state.showManual ? manualSheetHTML() : ''}
+  </div>`;
+}
+function resultSheetHTML(){
+  const sc = SCENES[state.scene];
+  const t = getTarget();
+  return `
+  <div class="sheet-backdrop" data-act="close-sheet"></div>
+  <div class="sheet">
+    <div class="sheet-grab"></div>
+    <div class="found">
+      <div class="found-thumb">${renderPhoto({scene:state.scene,cam:t,look:'original',frame:'none',adj:defaultAdj(),aspect:'3:4'},'position:absolute;inset:0;')}</div>
+      <div class="found-meta">
+        <span class="eyebrow">Found shot</span>
+        <h3>${sc.shot}</h3>
+        <div class="score"><b>${sc.score}</b><span>match</span></div>
+      </div>
+    </div>
+    <ul class="reads">
+      <li><span>Light</span><b>${sc.light}</b></li>
+      <li><span>Subject</span><b>${sc.subject}</b></li>
+      <li><span>Composition</span><b>${sc.comp}</b></li>
+    </ul>
+    <div class="sheet-actions">
+      <button class="btn" data-act="rescan">Scan again</button>
+      <button class="btn primary" data-act="guide">Guide me →</button>
+    </div>
+  </div>`;
+}
+function manualSheetHTML(){
+  const c = state.capture;
+  return `
+  <div class="sheet-backdrop" data-act="close-sheet"></div>
+  <div class="sheet">
+    <div class="sheet-grab"></div>
+    <h3>Manual controls</h3>
+    <div class="manual-row">
+      <label>ISO</label>
+      <input type="range" min="0" max="${ISOS.length-1}" step="1" value="${c.iso}" data-cap="iso">
+      <span class="val">${ISOS[c.iso]}</span>
+    </div>
+    <div class="manual-row">
+      <label>Shutter</label>
+      <input type="range" min="0" max="${SHUTTERS.length-1}" step="1" value="${c.shutter}" data-cap="shutter">
+      <span class="val">${formatShutter(c.shutter)}</span>
+    </div>
+    <div class="manual-row">
+      <label>Exposure comp</label>
+      <input type="range" min="-3" max="3" step="0.5" value="${c.ev}" data-cap="ev">
+      <span class="val">${c.ev>0?'+':''}${c.ev.toFixed(1)}</span>
+    </div>
+    <div class="manual-row">
+      <label>Flash</label>
+      <div style="display:flex;gap:6px">
+        ${['auto','on','off'].map(f=>`<button class="aspect-btn ${c.flash===f?'on':''}" data-act="flash" data-val="${f}" style="padding:8px 14px">${f}</button>`).join('')}
+      </div>
+    </div>
+    <div class="manual-row" style="flex-direction:column;align-items:stretch;gap:8px">
+      <label style="color:var(--muted)">Aspect ratio</label>
+      <div class="aspect-grid">
+        ${['3:4','4:5','1:1','9:16'].map(a=>`<button class="aspect-btn ${state.aspect===a?'on':''}" data-act="aspect" data-val="${a}">${a}</button>`).join('')}
+      </div>
+    </div>
+    <div class="sheet-actions" style="margin-top:16px">
+      <button class="btn primary" data-act="close-sheet">Done</button>
+    </div>
+  </div>`;
+}
+function guideHTML(){
+  const sc = SCENES[state.scene];
+  const pose = POSES[state.poseIndex];
+  return `
+  <div class="screen-body guide">
+    <div class="vf full" data-aspect="3:4">
+      <div class="scene-wrap" id="guideScene" style="transform:${camTransform(state.cam)}">${sceneHTML(state.scene)}</div>
+      ${state.settings.grid ? '<div class="grid-lines"></div>' : ''}
+      <div class="target-frame" id="targetFrame"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>
+      <div class="subject-dot" id="subjectDot"></div>
+      <div class="pose-overlay ${state.posesOn?'on':''}" id="poseOverlay">${pose.svg ? `<svg viewBox="0 0 100 100">${pose.svg}</svg>` : ''}</div>
+      <div class="guide-top">
+        <button class="icon-btn" data-act="back-home">←</button>
+        <div class="guide-chips">
+          <span class="chip ghost" data-act="toggle-pose">${state.posesOn ? 'Pose: '+pose.name : 'Poses'}</span>
+          <span class="chip accent" id="readyChip">Aligning</span>
+        </div>
+      </div>
+    </div>
+    <div class="guide-panel">
+      <div class="hint" id="hint">Move right · zoom in</div>
+      <div class="align"><i id="alignBar"></i></div>
+      <div class="dpad">
+        <button class="up" data-act="nudge" data-axis="y" data-dir="-1">▲</button>
+        <button class="left" data-act="nudge" data-axis="x" data-dir="-1">◀</button>
+        <button class="shoot" id="shootBtn" data-act="shoot"></button>
+        <button class="right" data-act="nudge" data-axis="x" data-dir="1">▶</button>
+        <button class="down" data-act="nudge" data-axis="y" data-dir="1">▼</button>
+      </div>
+      <div class="zoomrow">
+        <span>1×</span>
+        <input type="range" min="1" max="2" step="0.01" value="${state.cam.zoom}" data-act="zoom">
+        <span>2×</span>
+      </div>
+    </div>
+    ${state.showPoses ? poseDrawerHTML() : ''}
+  </div>`;
+}
+function poseDrawerHTML(){
+  return `
+  <div class="sheet-backdrop" data-act="close-poses"></div>
+  <div class="pose-drawer">
+    <div class="sheet-grab"></div>
+    <div class="pose-list">
+      ${POSES.map((p,i)=>`
+        <button class="pose-item ${state.poseIndex===i && state.posesOn?'on':''}" data-act="pick-pose" data-i="${i}">
+          <span class="pose-thumb"><svg viewBox="0 0 100 100">${p.svg}</svg></span>
+          <span class="pose-name">${p.name}</span>
+        </button>`).join('')}
+    </div>
+    <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:10px">Tap a pose to overlay it in the frame</div>
+  </div>`;
+}
+function syncGuide(){
+  const scene = document.getElementById('guideScene');
+  if (!scene) return;
+  const t = getTarget(), c = state.cam;
+  scene.style.transform = camTransform(c);
+  const dx = t.x - c.x, dy = t.y - c.y, dz = t.zoom - c.zoom;
+  const d = Math.abs(dx) + Math.abs(dy) + Math.abs(dz) * 300;
+  const pct = Math.round(clamp((1 - d/280) * 100, 0, 100));
+  const ready = d <= 30;
+  state.ready = ready;
+  const bar = document.getElementById('alignBar');
+  if (bar) bar.style.width = pct + '%';
+  const hint = document.getElementById('hint');
+  const chip = document.getElementById('readyChip');
+  const shoot = document.getElementById('shootBtn');
+  const tf = document.getElementById('targetFrame');
+  let text;
+  if (ready) text = 'Perfect — shoot now';
+  else {
+    const parts = [];
+    if (Math.abs(dx) > 12) parts.push(dx > 0 ? 'Move right' : 'Move left');
+    if (Math.abs(dy) > 12) parts.push(dy < 0 ? 'Tilt up' : 'Tilt down');
+    if (Math.abs(dz) > 0.04) parts.push(dz > 0 ? 'Zoom in' : 'Zoom out');
+    text = parts.length ? parts.join(' · ') : 'Hold steady';
+  }
+  if (hint){ hint.textContent = text; hint.classList.toggle('ready', ready); }
+  if (chip){ chip.textContent = ready ? 'Ready' : 'Aligning · ' + pct + '%'; chip.classList.toggle('ready', ready); }
+  if (shoot) shoot.classList.toggle('ready', ready);
+  if (tf) tf.classList.toggle('ready', ready);
+  const dot = document.getElementById('subjectDot');
+  if (dot){
+    dot.style.left = (50 + t.x * 0.35) + '%';
+    dot.style.top  = (46 - t.y * 0.35) + '%';
+  }
+  const pose = document.getElementById('poseOverlay');
+  if (pose){
+    pose.style.left = (50 + t.x * 0.35) + '%';
+    pose.style.top  = (46 - t.y * 0.35) + '%';
+  }
+}
+function startTracking(){
+  if (!state.tracking || !SCENES[state.scene].trackable) return;
+  const base = SCENES[state.scene].target;
+  const t0 = performance.now();
+  function tick(){
+    if (state.screen !== 'guide' || !state.tracking){ state.trackRAF = null; return; }
+    const t = (performance.now() - t0) / 1000;
+    state.dynamicTarget = {
+      x: base.x + Math.sin(t * 0.7) * 18,
+      y: base.y + Math.sin(t * 0.45) * 12,
+      zoom: base.zoom
+    };
+    const subj = document.querySelectorAll('[data-subject]');
+    const sx = Math.sin(t * 0.7) * 3;
+    subj.forEach(el => el.style.transform = `translateX(${sx}px)`);
+    syncGuide();
+    state.trackRAF = requestAnimationFrame(tick);
+  }
+  state.trackRAF = requestAnimationFrame(tick);
+}
+function stopTracking(){
+  if (state.trackRAF){ cancelAnimationFrame(state.trackRAF); state.trackRAF = null; }
+  state.dynamicTarget = null;
+}
+function editHTML(){
+  const d = state.draft;
+  return `
+  <div class="screen-body edit">
+    <header class="topbar">
+      <button class="icon-btn" data-act="discard">←</button>
+      <span class="title">Edit</span>
+      <div style="display:flex;gap:8px">
+        <button class="icon-btn" data-act="share" title="Share">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg>
+        </button>
+        <button class="save-btn" data-act="save">Save</button>
+      </div>
+    </header>
+    <div class="stage">
+      <div id="stagePhoto">${renderPhoto(d)}</div>
+    </div>
+    <div class="panel">
+      <div class="seg">
+        <button data-act="etab" data-tab="looks" class="${state.etab==='looks'?'on':''}">Looks</button>
+        <button data-act="etab" data-tab="light" class="${state.etab==='light'?'on':''}">Light</button>
+        <button data-act="etab" data-tab="color" class="${state.etab==='color'?'on':''}">Color</button>
+        <button data-act="etab" data-tab="fx" class="${state.etab==='fx'?'on':''}">FX</button>
+        <button data-act="etab" data-tab="frame" class="${state.etab==='frame'?'on':''}">Frame</button>
+      </div>
+      <div class="panel-body" id="panelBody">${panelHTML()}</div>
+    </div>
+  </div>`;
+}
+function panelHTML(){
+  const d = state.draft;
+  if (state.etab === 'looks'){
+    const thumbScene = d.imageData
+      ? `<img src="${d.imageData}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
+      : sceneHTML(d.scene);
+    return `<div class="looks">${LOOKS.map(l=>`
+      <button class="look ${d.look===l.id?'on':''}" data-act="look" data-id="${l.id}">
+        <span class="look-thumb"><span class="scene" style="filter:${l.filter}">${thumbScene}</span></span>
+        <span class="look-name">${l.name}</span>
+      </button>`).join('')}</div>`;
+  }
+  if (state.etab === 'light' || state.etab === 'color' || state.etab === 'fx'){
+    const list = state.etab === 'light' ? LIGHT_ADJ : state.etab === 'color' ? COLOR_ADJ : FX_ADJ;
+    return `<div class="sliders">${list.map(([k,label])=>`
+      <div class="slider-row">
+        <label>${label}</label>
+        <input type="range" min="-100" max="100" value="${d.adj[k]}" data-adj="${k}">
+        <span class="val" data-val="${k}">${d.adj[k]}</span>
+      </div>`).join('')}</div>`;
+  }
+  const thumbScene = d.imageData
+    ? `<img src="${d.imageData}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
+    : sceneHTML(d.scene);
+  return `<div class="frame-tab">
+    <div class="frames" style="height:auto;flex:none">${FRAMES.map(f=>`
+      <button class="frame-opt ${d.frame===f.id?'on':''}" data-act="frame" data-id="${f.id}">
+        <span class="frame-thumb ${f.cls}">
+          <span class="photo">
+            <span class="scene-wrap" style="transform:${camTransform(d.cam)}">${thumbScene}</span>
+            <span class="tint" style="background:${lookOf(d.look).tint}"></span>
+          </span>
+        </span>
+        <span class="frame-name">${f.name}</span>
+      </button>`).join('')}</div>
+    <div class="date-toggle">
+      <span>Date stamp</span>
+      <button class="switch ${d.dateStamp?'on':''}" data-act="toggle-date"></button>
+    </div>
+  </div>`;
+}
+function syncEdit(){
+  const d = state.draft;
+  if (!d) return;
+  const sp = document.getElementById('stagePhoto');
+  if (sp) sp.innerHTML = renderPhoto(d);
+}
+function rollHTML(){
+  const items = state.roll;
+  return `
+  <div class="screen-body roll">
+    <header class="topbar">
+      <span class="title">Roll</span>
+      <span class="count" style="font-size:12px;color:var(--muted);font-weight:600">${items.length} ${items.length===1?'shot':'shots'}</span>
+    </header>
+    <div class="import-row">
+      <button class="import-btn" data-act="import">
+        <svg viewBox="0 0 24 24"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg>
+        Import from gallery
+      </button>
+    </div>
+    ${items.length ? `
+      <div class="grid">
+        ${items.map(it=>`
+          <button class="cell" data-act="open" data-id="${it.id}">
+            ${renderPhoto(it,'position:absolute;inset:0;')}
+            <span class="badge">${lookOf(it.look).name}</span>
+          </button>`).join('')}
+      </div>` : `
+      <div class="empty">
+        <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.6"/><path d="M8 6l1.5-2.5h5L16 6"/></svg>
+        <h4>No shots yet</h4>
+        <p>Scan a scene, follow the guide, and your best frame will land here.</p>
+      </div>`}
+  </div>`;
+}
+function profileHTML(){
+  const s = state.settings;
+  const topLook = state.roll.length ? lookOf(state.roll[0].look).name : '—';
+  return `
+  <div class="screen-body profile">
+    <header class="topbar"><span class="title">You</span></header>
+    <div class="profile-body">
+      <div class="hero">
+        <div class="avatar">AR</div>
+        <div><h2>Alex Rivera</h2><p>Free plan · ${state.roll.length} shots this week</p></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>${state.roll.length}</b><span>SHOTS</span></div>
+        <div class="stat"><b>7</b><span>DAY STREAK</span></div>
+        <div class="stat"><b>${topLook}</b><span>TOP LOOK</span></div>
+      </div>
+      <div class="pro-card">
+        <div><h4>Lumen Pro</h4><p>Unlimited scan analysis, every film look, and 4K export.</p></div>
+        <button class="pro-btn" data-act="toast" data-msg="Pro is coming soon">Try it</button>
+      </div>
+      <p class="section-label">Capture</p>
+      <div class="setting"><div>Composition grid<small>Rule-of-thirds overlay</small></div><button class="switch ${s.grid?'on':''}" data-act="toggle" data-key="grid"></button></div>
+      <div class="setting"><div>Live subject tracking<small>Target follows your subject</small></div><button class="switch ${state.tracking?'on':''}" data-act="toggle-track"></button></div>
+      <div class="setting"><div>Haptics<small>Feel the guidance</small></div><button class="switch ${s.haptics?'on':''}" data-act="toggle" data-key="haptics"></button></div>
+      <div class="setting"><div>Keep originals<small>Save the unedited frame too</small></div><button class="switch ${s.original?'on':''}" data-act="toggle" data-key="original"></button></div>
+    </div>
+  </div>`;
+}
+function tabHTML(){
+  const t = state.screen;
+  return `
+  <button class="tab ${t==='home'?'on':''}" data-act="nav" data-to="home"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/></svg><span>Camera</span></button>
+  <button class="tab ${t==='roll'?'on':''}" data-act="nav" data-to="roll"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span>Roll</span></button>
+  <button class="tab ${t==='profile'?'on':''}" data-act="nav" data-to="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20c0-4 3.3-6.2 7.2-6.2s7.2 2.2 7.2 6.2"/></svg><span>You</span></button>`;
+}
+function startScan(customTarget){
+  if (state.scanning) return;
+  state.scanning = true; state.scanResult = false; state.drawing = false;
+  state.customTarget = customTarget || null;
+  render();
+  const lines = ['Reading the light…','Finding the subject…','Scoring the composition…'];
+  let i = 0;
+  const status = document.getElementById('scanStatus');
+  if (status) status.textContent = lines[0];
+  const iv = setInterval(() => {
+    i++;
+    const el = document.getElementById('scanStatus');
+    if (el && lines[i]) el.textContent = lines[i];
+  }, 430);
+  setTimeout(() => {
+    clearInterval(iv);
+    state.scanning = false; state.scanResult = true;
+    render();
+  }, 1550);
+}
+function nudge(axis, dir){
+  const t = getTarget();
+  const step = 22;
+  const rem = t[axis] - state.cam[axis];
+  if (Math.sign(rem) === dir && Math.abs(rem) <= step) state.cam[axis] = t[axis];
+  else state.cam[axis] += dir * step;
+  syncGuide();
+}
+function shoot(){
+  const sc = SCENES[state.scene];
+  state.draft = {
+    scene: state.scene,
+    cam: {...state.cam},
+    look: 'original',
+    frame: 'none',
+    adj: defaultAdj(),
+    aspect: state.aspect,
+    capture: {...state.capture},
+    dateStamp: false,
+    date: new Date(),
+    raw: {scene: state.scene, cam: {...state.cam}}
+  };
+  state.screen = 'edit'; state.etab = 'looks';
+  render();
+  fireFlash();
+}
+function fireFlash(){
+  const f = document.getElementById('flash');
+  f.classList.remove('fire'); void f.offsetWidth; f.classList.add('fire');
+}
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1900);
+}
+function saveShot(){
+  const d = state.draft;
+  state.roll.unshift({
+    id: Date.now(),
+    scene: d.scene, cam: {...d.cam}, look: d.look, frame: d.frame,
+    adj: {...d.adj}, aspect: d.aspect, capture: {...d.capture},
+    dateStamp: d.dateStamp, date: d.date, imageData: d.imageData || null,
+    raw: d.raw || {scene: d.scene, cam: {...d.cam}}
+  });
+  state.screen = 'roll';
+  render();
+  toast('Saved to your roll');
+}
+async function shareShot(){
+  const d = state.draft;
+  const text = `Taken with Lumen — ${SCENES[d.scene]?.name || 'Imported'}, ${lookOf(d.look).name} look`;
+  if (navigator.share){
+    try { await navigator.share({ title:'Lumen', text }); return; } catch(e){}
+  }
+  toast('Share ready (native build attaches the image)');
+}
+function setupDraw(){
+  const vf = document.getElementById('vf');
+  if (!vf) return;
+  const rectEl = vf.querySelector('.drawn');
+  let start = null;
+  vf.addEventListener('pointerdown', e => {
+    if (!state.drawing) return;
+    e.preventDefault(); vf.setPointerCapture(e.pointerId);
+    const b = vf.getBoundingClientRect();
+    start = {x:e.clientX-b.left, y:e.clientY-b.top};
+    rectEl.style.display = 'block';
+    rectEl.style.left = start.x+'px'; rectEl.style.top = start.y+'px';
+    rectEl.style.width = '0px'; rectEl.style.height = '0px';
+  });
+  vf.addEventListener('pointermove', e => {
+    if (!start) return;
+    const b = vf.getBoundingClientRect();
+    const x = e.clientX-b.left, y = e.clientY-b.top;
+    const l = Math.min(x,start.x), t = Math.min(y,start.y);
+    const w = Math.abs(x-start.x), h = Math.abs(y-start.y);
+    rectEl.style.left = l+'px'; rectEl.style.top = t+'px';
+    rectEl.style.width = w+'px'; rectEl.style.height = h+'px';
+    state.drawn = {x:l,y:t,w,h};
+  });
+  vf.addEventListener('pointerup', () => {
+    if (!start) return;
+    start = null;
+    if (state.drawn && (state.drawn.w < 56 || state.drawn.h < 56)){ state.drawn = null; rectEl.style.display = 'none'; }
+    const cta = document.getElementById('drawCta');
+    if (cta) cta.classList.toggle('on', !!state.drawn);
+  });
+}
+device.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+  switch(act){
+    case 'cycle': {
+      const i = SCENE_ORDER.indexOf(state.scene);
+      state.scene = SCENE_ORDER[(i+1)%SCENE_ORDER.length];
+      state.cam = {x:0,y:0,zoom:1}; state.customTarget = null; state.scanResult = false;
+      state.drawn = null; state.drawing = false;
+      render(); toast(SCENES[state.scene].name + ' · sample scene');
+      break;
+    }
+    case 'scan': startScan(null); break;
+    case 'rescan': state.scanResult = false; state.customTarget = null; startScan(null); break;
+    case 'close-sheet': state.scanResult = false; state.showManual = false; render(); break;
+    case 'guide':
+      state.scanResult = false; state.screen = 'guide';
+      state.cam = {x:0,y:0,zoom:1}; render(); break;
+    case 'draw': state.drawing = !state.drawing; state.drawn = null; render();
+      if (state.drawing) toast('Drag inside the viewfinder to draw a frame'); break;
+    case 'scan-drawn': {
+      const vf = document.getElementById('vf');
+      if (!vf || !state.drawn) return;
+      const b = vf.getBoundingClientRect(); const r = state.drawn;
+      const cx = r.x + r.w/2 - b.width/2;
+      const cy = r.y + r.h/2 - b.height/2;
+      const zoom = clamp(b.width / r.w, 1.15, 2);
+      startScan({x: cx*1.1, y: cy*1.1, zoom});
+      break;
+    }
+    case 'back-home':
+      state.screen = 'home'; state.cam = {x:0,y:0,zoom:1}; state.customTarget = null; render(); break;
+    case 'nudge': nudge(el.dataset.axis, parseInt(el.dataset.dir,10)); break;
+    case 'shoot': shoot(); break;
+    case 'discard':
+      state.screen = 'home'; state.cam = {x:0,y:0,zoom:1}; render(); break;
+    case 'save': saveShot(); break;
+    case 'share': shareShot(); break;
+    case 'etab':
+      state.etab = el.dataset.tab;
+      app.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.tab === state.etab));
+      const pb = document.getElementById('panelBody'); if (pb) pb.innerHTML = panelHTML();
+      break;
+    case 'look':
+      state.draft.look = el.dataset.id; syncEdit();
+      app.querySelectorAll('.look').forEach(b => b.classList.toggle('on', b.dataset.id === state.draft.look));
+      break;
+    case 'frame':
+      state.draft.frame = el.dataset.id; syncEdit();
+      app.querySelectorAll('.frame-opt').forEach(b => b.classList.toggle('on', b.dataset.id === state.draft.frame));
+      break;
+    case 'toggle-date':
+      state.draft.dateStamp = !state.draft.dateStamp;
+      el.classList.toggle('on', state.draft.dateStamp);
+      syncEdit(); break;
+    case 'nav': {
+      const to = el.dataset.to; state.screen = to;
+      if (to === 'home'){ state.cam = {x:0,y:0,zoom:1}; state.scanResult = false; }
+      render(); break;
+    }
+    case 'open': {
+      const id = Number(el.dataset.id);
+      const item = state.roll.find(r => r.id === id); if (!item) break;
+      state.draft = {
+        scene: item.scene, cam: {...item.cam}, look: item.look, frame: item.frame,
+        adj: {...item.adj}, aspect: item.aspect, capture: {...item.capture},
+        dateStamp: item.dateStamp, date: item.date, imageData: item.imageData || null,
+        raw: item.raw || {scene: item.scene, cam: {...item.cam}}
+      };
+      state.etab = 'looks'; state.screen = 'edit'; render(); break;
+    }
+    case 'toggle':
+      state.settings[el.dataset.key] = !state.settings[el.dataset.key];
+      el.classList.toggle('on', state.settings[el.dataset.key]); break;
+    case 'toggle-track':
+      state.tracking = !state.tracking; el.classList.toggle('on', state.tracking);
+      toast(state.tracking ? 'Live tracking on' : 'Live tracking off'); break;
+    case 'toast': toast(el.dataset.msg); break;
+    case 'manual': state.showManual = true; render(); break;
+    case 'aspect':
+      if (el.dataset.val){ state.aspect = el.dataset.val; state.showManual = false; render(); }
+      else { state.showManual = true; render(); }
+      break;
+    case 'flash':
+      state.capture.flash = el.dataset.val; render(); break;
+    case 'toggle-pose':
+      if (state.posesOn && !state.showPoses){ state.showPoses = true; render(); }
+      else { state.posesOn = !state.posesOn; state.showPoses = false; render(); }
+      break;
+    case 'pick-pose':
+      state.poseIndex = parseInt(el.dataset.i,10);
+      state.posesOn = true; state.showPoses = false; render(); break;
+    case 'close-poses': state.showPoses = false; render(); break;
+    case 'import': importImage(); break;
+  }
+});
+device.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.act === 'zoom'){
+    state.cam.zoom = parseFloat(el.value); syncGuide();
+  } else if (el.dataset.adj){
+    const k = el.dataset.adj;
+    state.draft.adj[k] = parseInt(el.value, 10);
+    const v = document.querySelector(`[data-val="${k}"]`);
+    if (v) v.textContent = state.draft.adj[k];
+    syncEdit();
+  } else if (el.dataset.cap){
+    const k = el.dataset.cap;
+    state.capture[k] = k === 'ev' ? parseFloat(el.value) : parseInt(el.value, 10);
+    const row = el.closest('.manual-row');
+    const val = row.querySelector('.val');
+    if (val){
+      if (k === 'iso') val.textContent = ISOS[state.capture.iso];
+      else if (k === 'shutter') val.textContent = formatShutter(state.capture.shutter);
+      else if (k === 'ev') val.textContent = (state.capture.ev>0?'+':'') + state.capture.ev.toFixed(1);
+    }
+  }
+});
+function importImage(){
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/*';
+  input.onchange = () => {
+    const file = input.files?.[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      state.draft = {
+        scene: 'golden', cam: {x:0,y:0,zoom:1},
+        look: 'original', frame: 'none', adj: defaultAdj(),
+        aspect: state.aspect, capture: {...state.capture},
+        dateStamp: false, date: new Date(),
+        imageData: reader.result,
+        raw: {scene:'golden', cam:{x:0,y:0,zoom:1}, imageData: reader.result}
+      };
+      state.etab = 'looks'; state.screen = 'edit';
+      render();
+      toast('Imported — edit it your way');
+    };
+    reader.readAsDataURL(file);
+  };
+  input.click();
+}
+render();
+</script>
+</body>
+</html>
